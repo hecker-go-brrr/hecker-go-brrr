@@ -9,7 +9,7 @@
 <div align="center">
 
 <a href="https://github.com/hecker-go-brrr">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2600&pause=700&color=93C5FD&center=true&vCenter=true&width=760&height=46&lines=mov+rax%2C+0xDEADBEEF+%3B+hi+there;writing+code+that+talks+to+the+metal;kernels+%E2%80%A2+allocators+%E2%80%A2+compilers+%E2%80%A2+shells;teleporting+qubits+through+a+VPN+(yes+really);if+it+doesn't+segfault%2C+it+isn't+trying" alt="typing intro"/>
+  <img src="./assets/typing.svg" width="760" alt="typing intro"/>
 </a>
 
 <p>
@@ -111,10 +111,10 @@ static const engineer_t me = {
 
 <div align="center">
 
-<img height="185" src="https://github-readme-stats.vercel.app/api?username=hecker-go-brrr&show_icons=true&include_all_commits=true&count_private=true&rank_icon=github&hide_border=true&border_radius=14&bg_color=180,010208,071436&title_color=93c5fd&icon_color=a78bfa&text_color=cbd5e1&ring_color=6366f1&custom_title=perf%20counters" alt="GitHub stats"/>
-<img height="185" src="https://github-readme-stats.vercel.app/api/top-langs/?username=hecker-go-brrr&layout=compact&langs_count=8&hide_border=true&border_radius=14&bg_color=180,010208,071436&title_color=93c5fd&text_color=cbd5e1&custom_title=languages%20in%20memory" alt="Top languages"/>
+<img src="./assets/stats.svg" width="49.5%" alt="GitHub stats"/>
+<img src="./assets/langs.svg" width="49.5%" alt="Top languages"/>
 
-<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=hecker-go-brrr&bg_color=02050f&color=94a3b8&line=3b82f6&point=a78bfa&area=true&area_color=1e3a8a&title_color=93c5fd&hide_border=true&radius=14&custom_title=commit%20oscilloscope" alt="activity graph"/>
+<img width="100%" src="./assets/activity.svg" alt="activity graph"/>
 
 </div>
 
@@ -128,7 +128,7 @@ static const engineer_t me = {
 ## `$ dmesg | grep trophy`
 
 <div align="center">
-  <img width="100%" src="https://github-profile-trophy.vercel.app/?username=hecker-go-brrr&theme=tokyonight&no-frame=true&no-bg=true&margin-w=10&margin-h=10&column=-1" alt="trophies"/>
+  <img width="100%" src="./assets/trophies.svg" alt="trophies"/>
 </div>
 
 <img src="./assets/divider.svg" width="100%"/>
@@ -139,6 +139,6 @@ static const engineer_t me = {
 $ echo "learn the machine, and the machine obeys" && sync && halt
 ```
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=140&section=footer&color=0:010208,45:071436,80:1e3a8a,100:3b0764&animation=twinkling&text=exit(0)&fontColor=dbeafe&fontSize=34&fontAlignY=72&desc=thanks%20for%20scrolling%20to%20the%20bottom%20of%20the%20stack&descAlignY=88&descSize=14" width="100%" alt="footer"/>
+<img src="./assets/footer.svg" width="100%" alt="exit(0)"/>
 
 </div>

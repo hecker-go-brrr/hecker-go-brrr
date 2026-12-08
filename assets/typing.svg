@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="46" viewBox="0 0 760 46">
+  <style>text{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:21px;font-weight:600;fill:#93c5fd}</style>
+  <g opacity="0"><animate attributeName="opacity" values="0;1;1;1;0;0" keyTimes="0;0.0000;0.0800;0.1700;0.1900;1" dur="20.0s" repeatCount="indefinite" calcMode="discrete"/>
+    <clipPath id="c0"><rect x="189" y="0" height="46" width="0"><animate attributeName="width" values="0;0;382;382;382;0" keyTimes="0;0.0000;0.0800;0.1700;0.1900;1" dur="20.0s" repeatCount="indefinite"/></rect></clipPath>
+    <text x="380.0" y="30" text-anchor="middle" clip-path="url(#c0)">mov rax, 0xDEADBEEF ; hi there</text>
+    <rect y="12" width="11" height="22" fill="#a78bfa"><animate attributeName="x" values="189;189;571;571;571;189" keyTimes="0;0.0000;0.0800;0.1700;0.1900;1" dur="20.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect></g><g opacity="0"><animate attributeName="opacity" values="0;1;1;1;0;0" keyTimes="0;0.2000;0.2800;0.3700;0.3900;1" dur="20.0s" repeatCount="indefinite" calcMode="discrete"/>
+    <clipPath id="c1"><rect x="151" y="0" height="46" width="0"><animate attributeName="width" values="0;0;458;458;458;0" keyTimes="0;0.2000;0.2800;0.3700;0.3900;1" dur="20.0s" repeatCount="indefinite"/></rect></clipPath>
+    <text x="380.0" y="30" text-anchor="middle" clip-path="url(#c1)">writing code that talks to the metal</text>
+    <rect y="12" width="11" height="22" fill="#a78bfa"><animate attributeName="x" values="151;151;609;609;609;151" keyTimes="0;0.2000;0.2800;0.3700;0.3900;1" dur="20.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect></g><g opacity="0"><animate attributeName="opacity" values="0;1;1;1;0;0" keyTimes="0;0.4000;0.4800;0.5700;0.5900;1" dur="20.0s" repeatCount="indefinite" calcMode="discrete"/>
+    <clipPath id="c2"><rect x="120" y="0" height="46" width="0"><animate attributeName="width" values="0;0;521;521;521;0" keyTimes="0;0.4000;0.4800;0.5700;0.5900;1" dur="20.0s" repeatCount="indefinite"/></rect></clipPath>
+    <text x="380.0" y="30" text-anchor="middle" clip-path="url(#c2)">kernels • allocators • compilers • shells</text>
+    <rect y="12" width="11" height="22" fill="#a78bfa"><animate attributeName="x" values="120;120;640;640;640;120" keyTimes="0;0.4000;0.4800;0.5700;0.5900;1" dur="20.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect></g><g opacity="0"><animate attributeName="opacity" values="0;1;1;1;0;0" keyTimes="0;0.6000;0.6800;0.7700;0.7900;1" dur="20.0s" repeatCount="indefinite" calcMode="discrete"/>
+    <clipPath id="c3"><rect x="88" y="0" height="46" width="0"><animate attributeName="width" values="0;0;584;584;584;0" keyTimes="0;0.6000;0.6800;0.7700;0.7900;1" dur="20.0s" repeatCount="indefinite"/></rect></clipPath>
+    <text x="380.0" y="30" text-anchor="middle" clip-path="url(#c3)">teleporting qubits through a VPN (yes, really)</text>
+    <rect y="12" width="11" height="22" fill="#a78bfa"><animate attributeName="x" values="88;88;672;672;672;88" keyTimes="0;0.6000;0.6800;0.7700;0.7900;1" dur="20.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect></g><g opacity="0"><animate attributeName="opacity" values="0;1;1;1;0;0" keyTimes="0;0.8000;0.8800;0.9700;0.9900;1" dur="20.0s" repeatCount="indefinite" calcMode="discrete"/>
+    <clipPath id="c4"><rect x="132" y="0" height="46" width="0"><animate attributeName="width" values="0;0;495;495;495;0" keyTimes="0;0.8000;0.8800;0.9700;0.9900;1" dur="20.0s" repeatCount="indefinite"/></rect></clipPath>
+    <text x="380.0" y="30" text-anchor="middle" clip-path="url(#c4)">if it doesn&#x27;t segfault, it isn&#x27;t trying</text>
+    <rect y="12" width="11" height="22" fill="#a78bfa"><animate attributeName="x" values="132;132;628;628;628;132" keyTimes="0;0.8000;0.8800;0.9700;0.9900;1" dur="20.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect></g>
+</svg>

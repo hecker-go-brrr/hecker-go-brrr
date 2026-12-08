@@ -450,13 +450,6 @@ def gql(query, variables):
     return json.load(urllib.request.urlopen(req, timeout=30))
 
 
-def fetch_calendar():
-    q = """query($login:String!){ user(login:$login){ contributionsCollection{ contributionCalendar{ totalContributions
-           weeks{ contributionDays{ date contributionCount } } } } } }"""
-    cal = gql(q, {"login": OWNER})["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    return [[(d["date"], d["contributionCount"]) for d in w["contributionDays"]] for w in cal["weeks"]]
-
-
 def sample_calendar(seed=42):
     rnd = random.Random(seed); today = dt.date.today()
     start = today - dt.timedelta(days=364 + (today.weekday() + 1) % 7)
@@ -621,6 +614,223 @@ def streak_card(weeks, placeholder=False):
 </svg>'''
 
 
+# ── self-hosted stat cards (no third-party servers) ──────────────────────────
+PROFILE_Q = """query($login:String!){ user(login:$login){
+  followers{ totalCount }
+  pullRequests{ totalCount }
+  issues{ totalCount }
+  repositoriesContributedTo(first:1, contributionTypes:[COMMIT, PULL_REQUEST, ISSUE, REPOSITORY]){ totalCount }
+  repositories(first:100, ownerAffiliations:OWNER, isFork:false, orderBy:{field:PUSHED_AT, direction:DESC}){
+    totalCount
+    nodes{ name stargazerCount languages(first:10, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name } } } } }
+  contributionsCollection{
+    totalCommitContributions restrictedContributionsCount totalPullRequestContributions totalIssueContributions
+    contributionCalendar{ totalContributions weeks{ contributionDays{ date contributionCount } } } } } }"""
+
+
+def fetch_profile():
+    if not TOKEN: raise RuntimeError("no GITHUB_TOKEN")
+    res = gql(PROFILE_Q, {"login": OWNER})
+    if res.get("errors") and not (res.get("data") or {}).get("user"):
+        raise RuntimeError(res["errors"][0].get("message"))
+    u = res["data"]["user"]; cc = u["contributionsCollection"]
+    langs = {}
+    for r in u["repositories"]["nodes"]:
+        for e in r["languages"]["edges"]:
+            langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
+    weeks = [[(d["date"], d["contributionCount"]) for d in w["contributionDays"]] for w in cc["contributionCalendar"]["weeks"]]
+    tc = lambda k: (u.get(k) or {}).get("totalCount") or 0
+    return dict(
+        stars=sum(r["stargazerCount"] for r in u["repositories"]["nodes"]),
+        repos=tc("repositories"), followers=tc("followers"), prs=tc("pullRequests"), issues=tc("issues"),
+        contributed=tc("repositoriesContributedTo"),
+        commits=cc["totalCommitContributions"] + cc["restrictedContributionsCount"],
+        year_total=cc["contributionCalendar"]["totalContributions"],
+        langs=sorted(langs.items(), key=lambda kv: -kv[1]), weeks=weeks)
+
+
+def sample_profile():
+    weeks = sample_calendar()
+    return dict(stars=4, repos=7, followers=12, prs=20, issues=6, contributed=3, commits=870,
+                year_total=sum(c for w in weeks for _, c in w),
+                langs=[("Python", 52000), ("JavaScript", 31000), ("C++", 9000), ("HTML", 6000), ("CSS", 4000), ("Jupyter Notebook", 2000)],
+                weeks=weeks)
+
+
+def panel(W, H, title, seed, body, extra_defs="", extra_css="", rib=True):
+    ribs = ribbon([curve(W * .85, -40, W * .7, H + 40, 40, k) for k in (0, 40, -30)], 110, DEEP, AZURE, 23, .4, -40, H + 40) if rib else ""
+    return svg_open(W, H, f'<clipPath id="clip"><rect width="{W}" height="{H}" rx="14"/></clipPath>{extra_defs}',
+                    f'''
+    .ttl{{font-size:15px;font-weight:800;fill:{ICE}}} .ttl2{{font-size:15px;font-weight:800;fill:{LAV}}}
+    .lb{{font-size:13px;fill:#cbd5e1}} .val{{font-size:13px;font-weight:800;fill:{TEXT}}} .dm{{font-size:11px;fill:#475569}}
+    .fade{{opacity:0;animation:fin .5s ease-out forwards}} @keyframes fin{{from{{opacity:0;transform:translateX(-8px)}}to{{opacity:1;transform:none}}}}{extra_css}''') + f'''
+  <g clip-path="url(#clip)">
+    <rect width="{W}" height="{H}" fill="url(#sky)"/>
+    <rect width="{W}" height="{H}" fill="url(#grid)"/>
+    {stars(W, H, int(W * H / 4000), seed)}
+    {ribs}
+  </g>
+  <text x="24" y="34"><tspan class="ttl2">$ </tspan><tspan class="ttl">{escape(title)}</tspan></text>
+  {body}
+  <rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="14" fill="none" stroke="{INDIGO}" stroke-opacity=".35"/>
+</svg>'''
+
+
+def syncing(W, H, title, seed):
+    return panel(W, H, title, seed, f'<text x="{W / 2}" y="{H / 2 + 14}" text-anchor="middle" class="dm">syncing with GitHub… (first workflow run)</text>')
+
+
+ICONS = {  # tiny 16px line icons
+    "star": "M8 1.5l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.9 3.9 14.1l.9-4.6L1.4 6.3 6 5.7z",
+    "commit": "M1 8h4M11 8h4M8 5a3 3 0 1 1 0 6a3 3 0 1 1 0-6z",
+    "pr": "M4 2v12M4 2a1.6 1.6 0 1 1 0 .1M12 14V6c0-1.5-1-2.5-2.5-2.5H7M8.5 2L7 3.5 8.5 5M12 14a1.6 1.6 0 1 1 0 .1",
+    "issue": "M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13zM8 5v3.5M8 11v.2",
+    "repo": "M3 2h9v10H4.5A1.5 1.5 0 0 0 3 13.5zM3 13.5A1.5 1.5 0 0 0 4.5 15H12v-3",
+    "people": "M5.5 7a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5zM1 14c0-2.5 2-4.5 4.5-4.5S10 11.5 10 14M11 2.5a2.3 2.3 0 0 1 0 4.5M12.5 9.7c1.5.6 2.5 2.2 2.5 4.3",
+    "fire": "M8 1c2 2.5 4 4.3 4 7.5A4 4 0 0 1 4 8.5c0-1.5.6-2.6 1.5-3.5.2 1.3.8 2 1.6 2.3C7 5 7.2 3 8 1z",
+}
+
+def icon(name, x, y, color=AZURE):
+    return f'<path transform="translate({x} {y})" d="{ICONS[name]}" fill="none" stroke="{color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def stats_card(p):
+    W, H = 495, 200
+    rows = [("star", "Total stars", p["stars"]), ("commit", "Commits (last year)", p["commits"]), ("pr", "Pull requests", p["prs"]),
+            ("issue", "Issues", p["issues"]), ("repo", "Contributed to", p["contributed"]), ("people", "Followers", p["followers"])]
+    score = p["commits"] + 3 * p["prs"] + 2 * p["issues"] + 5 * p["stars"] + 2 * p["followers"] + 4 * p["contributed"]
+    lvl = max(1, int(score ** .5 / 2))
+    nxt = (2 * (lvl + 1)) ** 2; prev = (2 * lvl) ** 2
+    frac = max(.05, min(1, (score - prev) / max(1, nxt - prev)))
+    circ = 2 * 3.14159 * 40
+    body = []
+    for i, (ic, lab, val) in enumerate(rows):
+        y = 64 + i * 22
+        body.append(f'<g class="fade" style="animation-delay:{.15 * i:.2f}s">{icon(ic, 24, y - 12)}'
+                    f'<text x="48" y="{y}" class="lb">{lab}:</text><text x="250" y="{y}" class="val">{val:,}</text></g>')
+    body.append(f'''<g transform="translate(395 108)">
+    <circle r="40" fill="{NAVY0}" fill-opacity=".7" stroke="{NAVY2}" stroke-width="6"/>
+    <circle r="40" fill="none" stroke="url(#rg)" stroke-width="6" stroke-linecap="round" transform="rotate(-90)"
+      stroke-dasharray="{circ:.1f}" stroke-dashoffset="{circ:.1f}">
+      <animate attributeName="stroke-dashoffset" from="{circ:.1f}" to="{circ * (1 - frac):.1f}" dur="1.6s" begin=".3s" fill="freeze" calcMode="spline" keySplines=".3 0 .2 1"/></circle>
+    <text y="-6" text-anchor="middle" class="dm">LVL</text>
+    <text y="18" text-anchor="middle" style="font-size:26px;font-weight:800;fill:{TEXT}">{lvl}</text>
+    <text y="62" text-anchor="middle" class="dm">{score:,} xp</text></g>''')
+    return panel(W, H, "perf stat --user", 301, "".join(body),
+                 f'<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{BLUE}"/><stop offset="1" stop-color="{LAV}"/></linearGradient>')
+
+
+LANG_SHADES = [AZURE, BLUE, LAV, INDIGO, "#93c5fd", VIOLET, DEEP, "#c4b5fd"]
+
+def langs_card(p):
+    W, H = 495, 200
+    langs = p["langs"][:8]; total = sum(s for _, s in langs) or 1
+    x, bar = 24, []
+    for i, (n, s) in enumerate(langs):
+        w = (W - 48) * s / total
+        bar.append(f'<rect x="{x:.1f}" y="52" width="0" height="10" fill="{LANG_SHADES[i]}"><animate attributeName="width" from="0" to="{max(w - 1.5, 0):.1f}" dur=".9s" begin="{.1 * i:.1f}s" fill="freeze"/></rect>')
+        x += w
+    items = []
+    for i, (n, s) in enumerate(langs):
+        cx, cy = 24 + (i % 2) * 230, 96 + (i // 2) * 27
+        items.append(f'<g class="fade" style="animation-delay:{.3 + .08 * i:.2f}s"><rect x="{cx}" y="{cy - 9}" width="10" height="10" rx="2" fill="{LANG_SHADES[i]}"/>'
+                     f'<text x="{cx + 18}" y="{cy}" class="lb">{escape(n)}</text><text x="{cx + 200}" y="{cy}" text-anchor="end" class="dm">{100 * s / total:.1f}%</text></g>')
+    clip = f'<clipPath id="bar"><rect x="24" y="52" width="{W - 48}" height="10" rx="5"/></clipPath>'
+    return panel(W, H, "lsmem --languages", 302,
+                 f'<rect x="24" y="52" width="{W - 48}" height="10" rx="5" fill="{NAVY2}"/><g clip-path="url(#bar)">{"".join(bar)}</g>' + "".join(items), clip)
+
+
+def activity_card(p):
+    W, H = 1000, 270
+    days = [(d, c) for w in p["weeks"] for d, c in w][-31:]
+    L, R, T, B = 56, 24, 56, 44
+    mx = max([c for _, c in days] + [4])
+    step = (W - L - R) / max(1, len(days) - 1)
+    pts = [(L + i * step, H - B - (H - T - B) * c / mx) for i, (_, c) in enumerate(days)]
+    def smooth(ps):
+        d = f"M{ps[0][0]:.1f} {ps[0][1]:.1f}"
+        for (x0, y0), (x1, y1) in zip(ps, ps[1:]):
+            cx = (x0 + x1) / 2; d += f" C{cx:.1f} {y0:.1f} {cx:.1f} {y1:.1f} {x1:.1f} {y1:.1f}"
+        return d
+    line = smooth(pts); area = line + f" L{pts[-1][0]:.1f} {H - B} L{pts[0][0]:.1f} {H - B}Z"
+    grid = "".join(f'<path d="M{L} {H - B - (H - T - B) * k / 4:.1f} H{W - R}" stroke="{EDGE}" stroke-dasharray="3 5"/>'
+                   f'<text x="{L - 10}" y="{H - B - (H - T - B) * k / 4 + 4:.1f}" text-anchor="end" class="dm">{round(mx * k / 4)}</text>' for k in range(5))
+    xl = "".join(f'<text x="{L + i * step:.1f}" y="{H - B + 20}" text-anchor="middle" class="dm">{dt.date.fromisoformat(d).day}</text>'
+                 for i, (d, _) in enumerate(days) if i % 2 == 0)
+    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="{NAVY0}" stroke="{LAV}" stroke-width="1.6" class="fade" style="animation-delay:{1 + i * .03:.2f}s"/>'
+                   for i, (x, y) in enumerate(pts))
+    body = f'''{grid}{xl}
+  <path d="{area}" fill="url(#ar)" class="fade" style="animation-delay:.9s"/>
+  <path d="{line}" fill="none" stroke="url(#ln)" stroke-width="2.4" stroke-dasharray="3000" stroke-dashoffset="3000" filter="url(#glow)">
+    <animate attributeName="stroke-dashoffset" from="3000" to="0" dur="2.2s" fill="freeze" calcMode="spline" keySplines=".4 0 .2 1"/></path>
+  {dots}
+  <rect x="{L}" y="{T - 6}" width="2" height="{H - T - B + 6}" fill="{AZURE}" opacity=".35">
+    <animate attributeName="x" from="{L}" to="{W - R}" dur="5s" begin="2.2s" repeatCount="indefinite"/></rect>
+  <text x="{W - 24}" y="34" text-anchor="end" class="dm">last 31 days · daily contributions</text>'''
+    defs = (f'<linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity=".45"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></linearGradient>'
+            f'<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="{AZURE}"/><stop offset="1" stop-color="{LAV}"/></linearGradient>')
+    return panel(W, H, "commit-oscilloscope --days 31", 303, body, defs)
+
+
+TIERS = [("SSS", 2.0), ("SS", 1.5), ("S", 1.0), ("A", .6), ("B", .3), ("C", .1)]
+
+def trophies_card(p, longest):
+    items = [("commit", "Commits", p["commits"], 1000), ("star", "Stars", p["stars"], 100), ("pr", "Pull Requests", p["prs"], 100),
+             ("issue", "Issues", p["issues"], 50), ("people", "Followers", p["followers"], 100), ("repo", "Repositories", p["repos"], 30),
+             ("fire", "Longest Streak", longest, 100)]
+    W, H = 1000, 186; cw = (W - 48) / len(items); out = []
+    for i, (ic, name, val, goal) in enumerate(items):
+        r = val / goal; tier = next((t for t, f in TIERS if r >= f), "?")
+        col = {"SSS": "#f0abfc", "SS": LAV, "S": "#c4b5fd", "A": AZURE, "B": BLUE, "C": "#6b7bb0", "?": "#334155"}[tier]
+        cx = 24 + cw * i + cw / 2
+        out.append(f'''<g transform="translate({cx:.0f} 100)"><g class="fade" style="animation-delay:{.1 * i:.1f}s">
+    <path d="M0 -44 L38 -22 V22 L0 44 L-38 22 V-22Z" fill="{NAVY0}" fill-opacity=".85" stroke="{col}" stroke-opacity=".8" stroke-width="1.6"/>
+    <path d="M0 -44 L38 -22 V22 L0 44 L-38 22 V-22Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="20 300">
+      <animate attributeName="stroke-dashoffset" from="0" to="-320" dur="4s" begin="{i * .5:.1f}s" repeatCount="indefinite"/></path>
+    <g transform="scale(1.4) translate(-8 -22)">{icon(ic, 0, 0, col)}</g>
+    <text y="10" text-anchor="middle" style="font-size:22px;font-weight:800;fill:{col}">{tier}</text>
+    <text y="28" text-anchor="middle" class="dm">{val:,}</text>
+    <text y="62" text-anchor="middle" style="font-size:11.5px;fill:{MUTED}">{name}</text></g></g>''')
+    return panel(W, H, "dmesg | grep trophy", 304, "".join(out), rib=False)
+
+
+def typing_svg():
+    lines = ["mov rax, 0xDEADBEEF ; hi there", "writing code that talks to the metal", "kernels • allocators • compilers • shells",
+             "teleporting qubits through a VPN (yes, really)", "if it doesn't segfault, it isn't trying"]
+    W, H, per = 760, 46, 4.0; D = per * len(lines); out = []
+    for i, t in enumerate(lines):
+        w = len(t) * 12.6 + 4; a, b = i * per / D, (i + 1) * per / D
+        kt = f"0;{a:.4f};{a + 1.6 / D:.4f};{b - .6 / D:.4f};{b - .2 / D:.4f};1"
+        out.append(f'''<g opacity="0"><animate attributeName="opacity" values="0;1;1;1;0;0" keyTimes="{kt}" dur="{D}s" repeatCount="indefinite" calcMode="discrete"/>
+    <clipPath id="c{i}"><rect x="{(W - w) / 2:.0f}" y="0" height="{H}" width="0"><animate attributeName="width" values="0;0;{w:.0f};{w:.0f};{w:.0f};0" keyTimes="{kt}" dur="{D}s" repeatCount="indefinite"/></rect></clipPath>
+    <text x="{W / 2}" y="30" text-anchor="middle" clip-path="url(#c{i})">{escape(t)}</text>
+    <rect y="12" width="11" height="22" fill="{LAV}"><animate attributeName="x" values="{(W - w) / 2:.0f};{(W - w) / 2:.0f};{(W + w) / 2:.0f};{(W + w) / 2:.0f};{(W + w) / 2:.0f};{(W - w) / 2:.0f}" keyTimes="{kt}" dur="{D}s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect></g>''')
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+  <style>text{{font-family:{MONO};font-size:21px;font-weight:600;fill:#93c5fd}}</style>
+  {"".join(out)}
+</svg>'''
+
+
+def footer_svg():
+    W, H = 1000, 150
+    def wave(amp, ph, base):
+        pts = [(x, base + amp * __import__("math").sin(x / 160 + ph)) for x in range(0, W + 41, 40)]
+        return f"M0 {H} L" + " L".join(f"{x} {y:.1f}" for x, y in pts) + f" L{W} {H}Z"
+    layers = []
+    for i, (col, op, base, amp, dur) in enumerate([(NAVY2, .9, 70, 14, 9), ("#1e1b4b", .8, 88, 12, 12), (NAVY1, 1, 104, 10, 7)]):
+        vs = [wave(amp, k, base) for k in (0, 1.6, 3.2)]
+        layers.append(f'<path d="{vs[0]}" fill="{col}" opacity="{op}"><animate attributeName="d" values="{vs[0]};{vs[1]};{vs[2]};{vs[0]}" dur="{dur}s" repeatCount="indefinite"/></path>')
+    return svg_open(W, H, "", f'.ex{{font-size:30px;font-weight:800;fill:{ICE}}} .ds{{font-size:13px;fill:{MUTED}}}') + f'''
+  <rect width="{W}" height="{H}" fill="url(#sky)" opacity=".0"/>
+  {stars(W, 70, 50, 404)}
+  {shooting(W, 70, 2, 405)}
+  {"".join(layers)}
+  <text x="{W / 2}" y="112" text-anchor="middle" class="ex" filter="url(#glow)">exit(0)</text>
+  <text x="{W / 2}" y="136" text-anchor="middle" class="ds">thanks for scrolling to the bottom of the stack</text>
+</svg>'''
+
+
 # ── data + main ──────────────────────────────────────────────────────────────
 def fetch_repos():
     repos, page = [], 1
@@ -673,16 +883,30 @@ def main():
     for f in CARDS.glob("*.svg"):
         if f.name not in keep: f.unlink()
 
-    try:
-        if offline: raise RuntimeError("offline")
-        weeks = fetch_calendar(); placeholder = False
-    except Exception as e:
-        if not offline and (ASSETS / "streak.svg").exists():
-            print(f"calendar fetch failed ({e}); keeping existing streak.svg"); weeks = None
-        else:
-            weeks, placeholder = sample_calendar(), ("--sample" not in sys.argv)
-    if weeks is not None:
-        (ASSETS / "streak.svg").write_text(streak_card(weeks, placeholder))
+    (ASSETS / "typing.svg").write_text(typing_svg())
+    (ASSETS / "footer.svg").write_text(footer_svg())
+
+    # live data: contribution calendar + stats (one GraphQL call)
+    prof = None
+    if offline:
+        prof = sample_profile() if "--sample" in sys.argv else None
+    else:
+        try:
+            prof = fetch_profile()
+        except Exception as e:
+            print(f"::warning::GitHub GraphQL fetch failed: {e}")
+    stat_files = {"streak.svg": None, "stats.svg": None, "langs.svg": None, "activity.svg": None, "trophies.svg": None}
+    if prof:
+        st = streaks(prof["weeks"])
+        stat_files = {"streak.svg": streak_card(prof["weeks"]), "stats.svg": stats_card(prof), "langs.svg": langs_card(prof),
+                      "activity.svg": activity_card(prof), "trophies.svg": trophies_card(prof, st["longest"])}
+    for name, svg in stat_files.items():
+        f = ASSETS / name
+        if svg: f.write_text(svg)
+        elif not f.exists():          # first run without data: placeholder, real card replaces it later
+            dims = {"streak.svg": None, "stats.svg": (495, 200, "perf stat --user"), "langs.svg": (495, 200, "lsmem --languages"),
+                    "activity.svg": (1000, 270, "commit-oscilloscope --days 31"), "trophies.svg": (1000, 186, "dmesg | grep trophy")}[name]
+            f.write_text(streak_card(sample_calendar(), placeholder=True) if dims is None else syncing(dims[0], dims[1], dims[2], 9))
 
     if README.exists():
         md = README.read_text()
