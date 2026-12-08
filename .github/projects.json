@@ -1,0 +1,22 @@
+{
+  "_help": "Controls the project cards. New public repos appear automatically (sorted by stars, then most recent push). 'order' pins repos to the front, 'exclude' hides them, 'overrides' replaces any field: description (string or 2-line list), icon, status (SHIPPED / RESEARCH / WIP / ARCHIVED), tags, language. Without overrides, a card uses the repo's GitHub description, its first 4 topics, and the topic 'wip' or 'research' as its status.",
+  "max": 10,
+  "include_forks": false,
+  "include_archived": true,
+  "order": ["ExecutiveOS", "QTVP", "Stride", "PDFReader", "CLI", "A"],
+  "exclude": [],
+  "overrides": {
+    "ExecutiveOS": {"icon": "⌘", "status": "SHIPPED", "tags": ["Electron", "Node.js", "PostgreSQL", "Docker"],
+                    "description": ["Six AI executive agents debate, judge and roast", "your startup idea. Desktop app, saves debates."]},
+    "QTVP":        {"icon": "⚛", "status": "RESEARCH", "tags": ["Qiskit", "Aer", "FastAPI", "Streamlit"],
+                    "description": ["Quantum Teleportation VPN Protocol: framing,", "teleporters and an encrypted chat on Qiskit."]},
+    "Stride":      {"icon": "◉", "status": "SHIPPED", "tags": ["OpenCV", "MediaPipe", "NumPy", "Streamlit"],
+                    "description": ["Rehab-exercise coach that turns your webcam feed", "into a live pose-tracked stick figure."]},
+    "PDFReader":   {"icon": "▶", "status": "SHIPPED", "tags": ["Tkinter", "PyPDF2", "TTS"],
+                    "description": ["A poor man's Audible: hand it any PDF and", "it reads the whole thing out loud."]},
+    "CLI":         {"icon": "❯_", "status": "WIP", "tags": ["C++", "POSIX", "fork/exec"],
+                    "description": ["A Unix-style shell written from scratch in C++.", "Tokenizer done; parser, fork/exec and pipes next."]},
+    "A":           {"icon": "✦", "status": "WIP", "tags": ["Graphs", "Heuristics"], "language": "Algorithms",
+                    "description": ["A* vs Dijkstra: a visual pathfinding showdown", "on the same grid, node by node."]}
+  }
+}

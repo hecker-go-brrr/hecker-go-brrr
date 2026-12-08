@@ -1,0 +1,11 @@
+{
+  "type": "normal",
+  "fileName": "profile-3d-brrr.svg",
+  "backgroundColor": "#02050f",
+  "foregroundColor": "#cbd5e1",
+  "strongColor": "#a78bfa",
+  "weakColor": "#475569",
+  "radarColor": "#4f46e5",
+  "growingAnimation": true,
+  "contribColors": ["#071436", "#172a6b", "#1e3a8a", "#3b82f6", "#93c5fd"]
+}
