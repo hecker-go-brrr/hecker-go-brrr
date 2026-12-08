@@ -73,10 +73,10 @@ static const engineer_t me = {
 <div align="center">
 
 **loaded**<br/>
-<img src="https://skillicons.dev/icons?i=cpp,python,js,nodejs,electron,postgres,docker,git,linux,bash&theme=dark&perline=10" alt="loaded skills"/>
+<img src="https://skillicons.dev/icons?i=c,cpp,python,js,nodejs,electron,postgres,docker,git,linux,bash&theme=dark&perline=10" alt="loaded skills"/>
 
-**loading…** `insmod` in progress<br/>
-<img src="https://skillicons.dev/icons?i=c,rust,cmake,vim,arch,qt&theme=dark&perline=10" alt="learning"/>
+**loading…**  `insmod` in progress<br/>
+<img src="https://skillicons.dev/icons?i=rust,cmake,vim,arch,qt&theme=dark&perline=10" alt="learning"/>
 <br/>
 <img src="https://img.shields.io/badge/x86--64_Assembly-02050f?style=for-the-badge&logo=intel&logoColor=60a5fa" alt="x86-64 asm"/>
 <img src="https://img.shields.io/badge/GDB-02050f?style=for-the-badge&logo=gnu&logoColor=a78bfa" alt="gdb"/>
