@@ -34,7 +34,7 @@
   </g>
   <path d="M333 30 V150 M667 30 V150" stroke="#1e293b"/>
   <g transform="translate(167 70)">
-        <text y="10" text-anchor="middle" class="big">98</text>
+        <text y="10" text-anchor="middle" class="big">99</text>
         <text y="44" text-anchor="middle" class="lbl">Total Contributions</text>
         <text y="64" text-anchor="middle" class="sub">last 12 months</text></g><g transform="translate(500 70)">
         <circle r="40" fill="none" stroke="#071436" stroke-width="5"/>
