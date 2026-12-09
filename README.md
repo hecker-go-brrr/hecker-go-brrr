@@ -61,8 +61,8 @@ static const engineer_t me = {
 <a href="https://github.com/hecker-go-brrr/ExecutiveOS"><img src="./assets/projects/executiveos.svg" width="50%" alt="ExecutiveOS: open repo"/></a><a href="https://github.com/hecker-go-brrr/QTVP"><img src="./assets/projects/qtvp.svg" width="50%" alt="QTVP: open repo"/></a>
 <a href="https://github.com/hecker-go-brrr/Stride"><img src="./assets/projects/stride.svg" width="50%" alt="Stride: open repo"/></a><a href="https://github.com/hecker-go-brrr/PDFReader"><img src="./assets/projects/pdfreader.svg" width="50%" alt="PDFReader: open repo"/></a>
 <a href="https://github.com/hecker-go-brrr/CLI"><img src="./assets/projects/cli.svg" width="50%" alt="CLI: open repo"/></a><a href="https://github.com/hecker-go-brrr/A"><img src="./assets/projects/a.svg" width="50%" alt="A: open repo"/></a>
-<a href="https://github.com/hecker-go-brrr/BackendiStore"><img src="./assets/projects/backendistore.svg" width="50%" alt="BackendiStore: open repo"/></a><a href="https://github.com/hecker-go-brrr/arm64"><img src="./assets/projects/arm64.svg" width="50%" alt="arm64: open repo"/></a>
-<a href="https://github.com/hecker-go-brrr/AImodelefficiency"><img src="./assets/projects/aimodelefficiency.svg" width="50%" alt="AImodelefficiency: open repo"/></a><a href="https://github.com/hecker-go-brrr/AIModelTester"><img src="./assets/projects/aimodeltester.svg" width="50%" alt="AIModelTester: open repo"/></a>
+<a href="https://github.com/hecker-go-brrr/Digital-Vault"><img src="./assets/projects/digital-vault.svg" width="50%" alt="Digital-Vault: open repo"/></a><a href="https://github.com/hecker-go-brrr/BackendiStore"><img src="./assets/projects/backendistore.svg" width="50%" alt="BackendiStore: open repo"/></a>
+<a href="https://github.com/hecker-go-brrr/arm64"><img src="./assets/projects/arm64.svg" width="50%" alt="arm64: open repo"/></a><a href="https://github.com/hecker-go-brrr/AImodelefficiency"><img src="./assets/projects/aimodelefficiency.svg" width="50%" alt="AImodelefficiency: open repo"/></a>
 </p>
 <!-- PROJECTS:END -->
 
